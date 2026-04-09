@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus MedAI - Clinical Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Top Navigation -->
+        <header class="glass-header">
+            <div class="brand">
+                <div class="logo-box">
+                    <i class="fa-solid fa-stethoscope"></i>
+                </div>
+                <h1>NEXUS <span>Clinical Diagnostic Engine</span></h1>
+            </div>
+            
+            <div class="sys-status">
+                <div class="status-badge secure">
+                    <i class="fa-solid fa-shield-halved"></i> HIPAA Compliant
+                </div>
+                <div class="status-badge online">
+                    <span class="dot"></span> System Optimal
+                </div>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-info">
+                    <span class="name">Dr. A. Mercer</span>
+                    <span class="dept">Internal Medicine</span>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Amanda+Mercer&background=3b82f6&color=fff&rounded=true&size=100" alt="User">
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            
+            <!-- Left Panel: Patient Data Input -->
+            <section class="glass-panel input-section">
+                <div class="panel-head">
+                    <h2><i class="fa-solid fa-file-medical"></i> Patient Parameters</h2>
+                    <button class="icon-toggle clear-btn" title="Reset Formulation"><i class="fa-solid fa-arrow-rotate-left"></i></button>
+                </div>
+                
+                <div class="panel-body custom-scrollbar">
+                    
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-user"></i> Context & Vitals</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="patient-demographics" placeholder="e.g. 62y/o M, HR: 110, BP: 90/60...">
+                        </div>
+                    </div>
+
+                    <!-- New: Image Upload Module -->
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-x-ray"></i> Imaging Upload (Optional)</label>
+                        <div class="dropzone" id="image-dropzone">
+                            <input type="file" id="file-input" accept="image/png, image/jpeg">
+                            <div class="dropzone-content" id="dropzone-text">
+                                <i class="fa-regular fa-image"></i>
+                                <span>Drag & Drop Imaging or Click to Browse</span>
+                                <span class="desc">Supports X-Ray, MRI, CT (JPEG, PNG)</span>
+                            </div>
+                        </div>
+                        <div class="file-preview" id="file-preview">
+                            <i class="fa-regular fa-file-image"></i>
+                            <div class="file-details">
+                                <span class="file-name" id="file-name">chest-xray.png</span>
+                                <span class="file-size" id="file-size">1.2 MB</span>
+                            </div>
+                            <button class="remove-file" id="remove-file" title="Remove Imaging"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-comment-medical"></i> Symptoms & HPI</label>
+                        <div class="input-wrapper textarea-wrapper">
+                            <textarea id="symptoms" rows="2" placeholder="Describe symptoms and onset..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- New: Structured Comorbidities -->
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-list-check"></i> Known Comorbidities</label>
+                        <div class="toggles-container" id="comorbidity-toggles">
+                            <div class="pill-toggle" data-value="Hypertension">Hypertension</div>
+                            <div class="pill-toggle" data-value="Type 2 Diabetes">Type 2 Diabetes</div>
+                            <div class="pill-toggle" data-value="COPD">COPD</div>
+                            <div class="pill-toggle" data-value="Smoker">Smoker</div>
+                            <div class="pill-toggle" data-value="Chronic Kidney Disease">CKD</div>
+                            <div class="pill-toggle" data-value="Immunocompromised">Immunocompromised</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fa-solid fa-microscope"></i> Laboratory Results</label>
+                        <div class="input-wrapper textarea-wrapper">
+                            <textarea id="labs" rows="2" placeholder="Recent laboratory results or values..."></textarea>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="panel-foot">
+                    <button class="btn-primary analyze-btn" id="analyze-btn">
+                        <span>Initiate Diagnostic Synthesis</span>
+                        <i class="fa-solid fa-microchip"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel: AI Results -->
+            <section class="glass-panel output-section">
+                <div class="panel-head">
+                    <h2><i class="fa-solid fa-brain"></i> Diagnostic Output</h2>
+                    <span class="diagnostic-timer" id="status-text">Ready for Input</span>
+                </div>
+
+                <div class="panel-body custom-scrollbar relative-body" id="results-container">
+                    
+                    <!-- Empty State -->
+                    <div class="state-container" id="empty-state">
+                        <div class="icon-circle">
+                            <i class="fa-solid fa-chart-network"></i>
+                        </div>
+                        <h3>Awaiting Clinical Data</h3>
+                        <p>Input patient parameters, upload imaging, or select comorbidities to generate differential diagnoses.</p>
+                        <button class="btn-outline" id="load-mock-btn">Load Pneumonia X-Ray Scenario</button>
+                    </div>
+
+                    <!-- Processing State -->
+                    <div class="state-container hidden" id="loading-state">
+                        <div class="spinner"></div>
+                        <h3>Processing Vector Data</h3>
+                        <div class="progress-container">
+                            <div class="progress-bar"><div class="progress-fill"></div></div>
+                            <span class="progress-text">Cross-referencing multimodal clinical models...</span>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Complete State -->
+                    <div class="analysis-results hidden" id="analysis-results">
+                        
+                        <div class="output-header-actions">
+                            <h3 class="section-title">Analysis Summary</h3>
+                            <button class="btn-export" id="export-pdf-btn">
+                                <i class="fa-solid fa-file-pdf"></i> Export to PDF
+                            </button>
+                        </div>
+
+                        <!-- Alerts -->
+                        <div id="critical-alerts" class="alerts-zone"></div>
+
+                        <div class="results-grid">
+                            <!-- Primary Diagnosis (Left) -->
+                            <div class="primary-container">
+                                <h4 class="section-title">Primary Match</h4>
+                                <div id="top-diagnosis" class="card primary-card">
+                                    <!-- Populated JS -->
+                                </div>
+                            </div>
+                            
+                            <!-- Differentials (Right) -->
+                            <div class="differential-container">
+                                <h4 class="section-title">Differential Diagnoses</h4>
+                                <div id="diagnoses-list" class="diff-list">
+                                    <!-- Populated JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendations Section -->
+                        <div class="action-plan mt-4">
+                            <h4 class="section-title"><i class="fa-solid fa-clipboard-check"></i> Recommended Action Protocol</h4>
+                            <ul id="recommendation-list" class="clinical-list">
+                                <!-- Populated JS -->
+                            </ul>
+                        </div>
+                        
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
